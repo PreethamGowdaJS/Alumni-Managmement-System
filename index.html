@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alumni Management System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <h2>🎓 AlumniHub</h2>
+
+        <nav>
+            <a href="#" class="active" onclick="showPage('dashboard')">🏠 Dashboard</a>
+            <a href="#" onclick="showPage('alumni')">👨‍🎓 Alumni</a>
+            <a href="#" onclick="showPage('students')">📚 Students</a>
+            <a href="#" onclick="showPage('events')">📅 Events</a>
+            <a href="#" onclick="showPage('contact')">📞 Contact</a>
+        </nav>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- DASHBOARD -->
+        <div id="dashboard-content">
+
+            <header>
+                <h1>Dashboard</h1>
+                <p>Welcome to Alumni Management System!</p>
+            </header>
+
+            <section class="cards">
+                <div class="card">
+                    <h3>Total Alumni</h3>
+                    <h1>500+</h1>
+                    <p>Registered Alumni</p>
+                </div>
+
+                <div class="card">
+                    <h3>Total Students</h3>
+                    <h1>1200+</h1>
+                    <p>Current Students</p>
+                </div>
+
+                <div class="card">
+                    <h3>Upcoming Events</h3>
+                    <h1>08</h1>
+                    <p>College Events</p>
+                </div>
+            </section>
+
+            <section class="content-box">
+                <h2>Recent Alumni</h2>
+                <p>Welcome to our Alumni Community.</p>
+                <p>Connect with former students and explore opportunities.</p>
+            </section>
+
+            <section class="content-box">
+                <h2>Upcoming Events</h2>
+                <p>🎉 Alumni Meet 2026</p>
+                <p>🎓 Career Guidance Session</p>
+                <p>💼 Placement Networking Event</p>
+            </section>
+
+        </div>
+
+        <!-- ALUMNI PAGE -->
+        <section id="alumni" class="page" style="display:none;">
+
+            <h1>Alumni Directory</h1>
+            <p>Manage and connect with our alumni community.</p>
+
+            <div class="alumni-header">
+                <input type="text" id="searchAlumni"
+                       placeholder="Search alumni..."
+                       onkeyup="searchAlumni()">
+
+                <button onclick="addAlumni()">+ Add Alumni</button>
+            </div>
+
+            <div class="content-box">
+                <h2>Alumni Details</h2>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Department</th>
+                            <th>Graduation Year</th>
+                            <th>Email</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="alumniTable">
+                        <tr>
+                            <td>Rahul Kumar</td>
+                            <td>CSE</td>
+                            <td>2024</td>
+                            <td>rahul@gmail.com</td>
+                            <td><button onclick="deleteRow(this)">Delete</button></td>
+                        </tr>
+
+                        <tr>
+                            <td>Priya Sharma</td>
+                            <td>ECE</td>
+                            <td>2023</td>
+                            <td>priya@gmail.com</td>
+                            <td><button onclick="deleteRow(this)">Delete</button></td>
+                        </tr>
+
+                        <tr>
+                            <td>Arjun R</td>
+                            <td>ISE</td>
+                            <td>2025</td>
+                            <td>arjun@gmail.com</td>
+                            <td><button onclick="deleteRow(this)">Delete</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+        <!-- STUDENTS PAGE -->
+        <section id="students" class="page" style="display:none;">
+
+            <h1>Students Directory</h1>
+            <p>Manage and view current student information.</p>
+
+            <div class="alumni-header">
+                <input type="text" id="searchStudents"
+                       placeholder="Search students..."
+                       onkeyup="searchStudents()">
+
+                <button onclick="addStudent()">+ Add Student</button>
+            </div>
+
+            <div class="content-box">
+                <h2>Student Details</h2>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>SRN</th>
+                            <th>Department</th>
+                            <th>Email</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="studentsTable">
+                        <tr>
+                            <td>Devika N Y</td>
+                            <td>R25EF070</td>
+                            <td>CSE</td>
+                            <td>devika@gmail.com</td>
+                            <td><button onclick="deleteRow(this)">Delete</button></td>
+                        </tr>
+
+                        <tr>
+                            <td>Kavya M</td>
+                            <td>R25EF115</td>
+                            <td>CSE</td>
+                            <td>kavya@gmail.com</td>
+                            <td><button onclick="deleteRow(this)">Delete</button></td>
+                        </tr>
+
+                        <tr>
+                            <td>Preetham Gowda</td>
+                            <td>R25EF155</td>
+                            <td>CSE</td>
+                            <td>preetham@gmail.com</td>
+                            <td><button onclick="deleteRow(this)">Delete</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+        <!-- EVENTS PAGE -->
+        <section id="events" class="page" style="display:none;">
+
+            <h1>Events Management</h1>
+            <p>View and manage college events.</p>
+
+            <div class="alumni-header">
+                <input type="text" id="searchEvents"
+                       placeholder="Search events..."
+                       onkeyup="searchEvents()">
+
+                <button onclick="addEvent()">+ Add Event</button>
+            </div>
+
+            <div class="content-box">
+                <h2>Upcoming Events</h2>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Event Name</th>
+                            <th>Date</th>
+                            <th>Venue</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="eventsTable">
+                        <tr>
+                            <td>Alumni Meet 2026</td>
+                            <td>20-12-2026</td>
+                            <td>Main Auditorium</td>
+                            <td><button onclick="deleteRow(this)">Delete</button></td>
+                        </tr>
+
+                        <tr>
+                            <td>Career Guidance Session</td>
+                            <td>22-12-2026</td>
+                            <td>Seminar Hall</td>
+                            <td><button onclick="deleteRow(this)">Delete</button></td>
+                        </tr>
+
+                        <tr>
+                            <td>Placement Networking</td>
+                            <td>25-12-2026</td>
+                            <td>Computer Lab</td>
+                            <td><button onclick="deleteRow(this)">Delete</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+        <!-- CONTACT PAGE -->
+        <section id="contact" class="page" style="display:none;">
+
+            <h1>Contact Us</h1>
+            <p>Get in touch with our Alumni Support Team.</p>
+
+            <div class="content-box">
+                <h2>Alumni Support</h2>
+                <p>📧 Email: alumni@university.edu</p>
+                <p>📞 Phone: +91 9876543210</p>
+                <p>📍 Address: REVA University, Bengaluru.</p>
+            </div>
+
+            <div class="content-box">
+                <h2>Send Us a Message</h2>
+
+                <form onsubmit="sendMessage(event)">
+
+                    <p>Your Name</p>
+                    <input type="text" id="contactName"
+                           placeholder="Enter your name" required>
+
+                    <p>Your Email</p>
+                    <input type="email" id="contactEmail"
+                           placeholder="Enter your email" required>
+
+                    <p>Your Message</p>
+                    <textarea id="contactMessage"
+                              placeholder="Write your message"
+                              required></textarea>
+
+                    <br><br>
+
+                    <button type="submit">Send Message</button>
+
+                </form>
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>
