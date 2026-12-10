@@ -21,6 +21,7 @@ export const authState = {
 };
 
 let onSessionUpdated = () => {};
+let isRegistering = false;
 
 export function setAuthStateListener(callback) {
   onSessionUpdated = callback;
@@ -132,6 +133,7 @@ export function initAuthUI() {
     const email = document.getElementById('registerEmail').value;
     const password = document.getElementById('registerPassword').value;
 
+    isRegistering = true;
     const { data, error } = await registerUser(supabase, {
       email,
       password,
@@ -139,26 +141,35 @@ export function initAuthUI() {
       emailRedirectTo: window.location.origin,
     });
 
-    submitBtn.disabled = false;
-    submitBtn.textContent = 'Create Account';
-
     if (error) {
+      isRegistering = false;
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Create Account';
       renderBanner(feedbackEl, 'error', error.message);
       return;
     }
 
     if (data?.session) {
-      showToast('Account created and signed in!', 'success');
-      await refreshAuthContext();
-      onSessionUpdated();
-    } else {
-      renderBanner(
-        feedbackEl,
-        'success',
-        'Account registered! Please check your email to verify your address before signing in.',
-      );
-      registerForm.reset();
+      await logoutUser(supabase);
+      authState.user = null;
+      authState.role = 'student';
+      authState.profile = null;
+      authState.alumniProfile = null;
     }
+
+    isRegistering = false;
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Create Account';
+
+    registerForm.reset();
+    switchAuthTab('login');
+    document.getElementById('loginEmail').value = email;
+    renderBanner(
+      feedbackEl,
+      'success',
+      'Account created successfully! Please sign in with your new credentials.',
+    );
+    showToast('Account registered. Please sign in.', 'success');
   });
 
   resetForm.addEventListener('submit', async (e) => {
@@ -220,6 +231,8 @@ export function initAuthUI() {
 
   if (supabase) {
     supabase.auth.onAuthStateChange(async (event) => {
+      if (isRegistering) return;
+
       if (event === 'PASSWORD_RECOVERY') {
         authState.isRecoveryMode = true;
         switchAuthTab('recovery');

@@ -30,12 +30,6 @@ enabled = true
 port = 54323
 api_url = "http://127.0.0.1"
 
-[inbucket]
-enabled = true
-port = 54324
-smtp_port = 54325
-pop3_port = 54326
-
 [storage]
 enabled = true
 file_size_limit = "10MiB"
@@ -72,17 +66,17 @@ password_requirements = "lower_upper_letters_digits"
 [auth.email]
 enable_signup = true
 double_confirm_changes = true
-enable_confirmations = true
+enable_confirmations = false
 secure_password_change = true
 max_frequency = "1m0s"
 otp_length = 6
 otp_expiry = 3600
 
 [functions.admin-management]
-verify_jwt = true
+verify_jwt = false
 
 [functions.alumni-verification]
-verify_jwt = true
+verify_jwt = false
 
 [functions.notification-service]
-verify_jwt = true
+verify_jwt = false

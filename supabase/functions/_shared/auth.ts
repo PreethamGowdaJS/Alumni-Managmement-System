@@ -1,4 +1,4 @@
-import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js';
+import { createClient, type SupabaseClient, type User } from 'npm:@supabase/supabase-js@2';
 
 export type AppRole = 'student' | 'alumni' | 'admin';
 
