@@ -30,21 +30,30 @@ const ROOT_DIR = path.resolve(__dirname, '../..');
 const MIGRATIONS_DIR = path.join(ROOT_DIR, 'supabase', 'migrations');
 const FUNCTIONS_DIR = path.join(ROOT_DIR, 'supabase', 'functions');
 
-test('Scope check: zero frontend files exist in workspace', () => {
-  const disallowedExtensions = new Set(['.html', '.css', '.scss', '.jsx', '.tsx', '.vue', '.svelte']);
+test('Scope check: Vanilla JS only (zero React/Vue/Svelte frameworks and zero UI inside backend/supabase)', () => {
+  const disallowedFrameworkExt = new Set(['.jsx', '.tsx', '.vue', '.svelte']);
+  const disallowedBackendExt = new Set(['.html', '.css', '.scss', '.jsx', '.tsx', '.vue', '.svelte']);
   const walk = (dir) => {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-      if (entry.name === '.git' || entry.name === 'node_modules') continue;
+      if (entry.name === '.git' || entry.name === 'node_modules' || entry.name === 'dist') continue;
       const fullPath = path.join(dir, entry.name);
       if (entry.isDirectory()) {
         walk(fullPath);
       } else {
         const ext = path.extname(entry.name).toLowerCase();
         assert.equal(
-          disallowedExtensions.has(ext),
+          disallowedFrameworkExt.has(ext),
           false,
-          `Disallowed frontend file detected: ${fullPath}`,
+          `Disallowed framework file detected: ${fullPath}`,
         );
+        const rel = path.relative(ROOT_DIR, fullPath);
+        if (rel.startsWith('backend') || rel.startsWith('supabase')) {
+          assert.equal(
+            disallowedBackendExt.has(ext),
+            false,
+            `Disallowed frontend file inside backend/supabase: ${fullPath}`,
+          );
+        }
       }
     }
   };

@@ -1,0 +1,24 @@
+{
+  "name": "reva-alumni-connect",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "REVA Alumni Connect - Full-stack Vanilla JS + Supabase PostgreSQL University Alumni Management System",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test:backend": "node --test backend/tests/validation_and_schema.test.mjs backend/tests/supabase_integration.test.mjs",
+    "test:frontend": "node --test tests/frontend_integration.test.mjs",
+    "test": "node --test backend/tests/validation_and_schema.test.mjs tests/frontend_integration.test.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.1"
+  },
+  "devDependencies": {
+    "vite": "^6.2.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

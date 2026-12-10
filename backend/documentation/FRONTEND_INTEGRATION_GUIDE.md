@@ -1,77 +1,52 @@
-# Frontend Team Integration Guide — REVA ALUMNI CONNECT
+# Frontend Integration Guide — REVA ALUMNI CONNECT
 
-This document specifies how the frontend team should integrate with the Supabase backend using `@supabase/supabase-js`.
+This document describes the completed **HTML5 + CSS3 + Vanilla JavaScript (ES Modules) + Vite** frontend integration with the Supabase PostgreSQL backend (`backend/services/*.mjs`, `supabase/migrations/`, and `supabase/functions/`).
 
 ---
 
-## 1. Client Initialization
+## 1. Environment Configuration (`.env.local`)
 
-Use ONLY `SUPABASE_URL` and `SUPABASE_ANON_KEY` in frontend code. **NEVER** import or bundle `SUPABASE_SERVICE_ROLE_KEY`.
+Copy `.env.example` to `.env.local` for local frontend development:
 
-```js
-import { createClient } from '@supabase/supabase-js';
-
-export const supabase = createClient(
-  import.meta.env.VITE_SUPABASE_URL,
-  import.meta.env.VITE_SUPABASE_ANON_KEY,
-);
+```env
+VITE_SUPABASE_URL=https://your-project-ref.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=your-supabase-publishable-or-anon-key
 ```
 
-> Reusable backend wrapper modules are also provided in `backend/services/` and validation helpers in `backend/validation/validators.mjs`.
+> **Security:** Only `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` are exposed to the browser (`src/js/supabaseClient.js`). `SUPABASE_SERVICE_ROLE_KEY` and `DATABASE_URL` are NEVER referenced or bundled in frontend code.
 
 ---
 
-## 2. Authentication Flow
+## 2. Frontend Module Architecture (`src/js/` & `src/css/`)
 
-1. **Sign Up:** `supabase.auth.signUp({ email, password, options: { data: { full_name } } })`
-   - Do NOT send a `role` field expecting privilege assignment; new accounts always default to `'student'`.
-2. **Sign In:** `supabase.auth.signInWithPassword({ email, password })`
-3. **Fetch Authoritative Role:** Query `user_roles` (`select('role').eq('user_id', user.id).single()`).
-4. **Password Reset:** `supabase.auth.resetPasswordForEmail(email, { redirectTo })` followed by `supabase.auth.updateUser({ password })`.
-
----
-
-## 3. Role-to-API Access Matrix for UI Routing
-
-- **All Authenticated Users (`student`, `alumni`, `admin`):**
-  - Read/update own `profiles` row (`eq('id', user.id)`).
-  - Browse/search verified alumni via `approved_alumni_directory` view or `rpc('search_alumni', ...)`.
-  - Browse events via `published_events_summary` view.
-  - Register/cancel events via `rpc('register_for_event', { p_event_id })` and `rpc('cancel_event_registration', { p_event_id })`.
-  - Browse active jobs via `active_job_listings` view or `rpc('search_jobs', ...)`.
-  - Apply to jobs via `rpc('submit_job_application', ...)`.
-  - Send/view/cancel mentorship requests via `rpc('create_mentorship_request', ...)`, `mentorship_requests`, and `rpc('respond_to_mentorship_request', ...)`.
-  - Read active announcements (`announcements` where `status = 'published'`).
-- **Alumni (`alumni`):**
-  - Submit `alumni_profiles` registration (starts `pending` until admin approval).
-  - Once verified (`verification_status = 'approved'`), submit `job_posts` (starts `pending` until admin approval).
-  - Accept/reject/complete incoming `mentorship_requests` via `rpc('respond_to_mentorship_request', ...)`.
-- **Administrators (`admin`):**
-  - Manage `departments`, `events`, `announcements`.
-  - Verify/reject alumni via `rpc('verify_alumni_application', ...)` or Edge Function `alumni-verification`.
-  - Moderate jobs via `rpc('moderate_job_post', ...)` or Edge Function `admin-management`.
-  - View dashboard stats via `rpc('get_admin_dashboard_stats')`, participants via `rpc('get_event_participants', ...)`, and `audit_logs`.
+- `index.html` — Single-page Vanilla HTML5 application shell (`authGate` + `appShell` + `modalBackdrop` + `toastContainer`). Zero inline event handlers.
+- `style.css` -> imports `src/css/styles.css` — Responsive university navy/white/light-blue theme with mobile drawer navigation.
+- `script.js` -> imports `src/js/app.js` — Application router and initialization.
+- `src/js/supabaseClient.js` — Wraps `backend/services/supabaseClient.mjs` (`persistSession: true`, `autoRefreshToken: true`) and provides `invokeEdgeFunction()`.
+- `src/js/utils.js` — Safe DOM builder (`el`, `clearEl`, `textContent` only; zero `innerHTML`), modals, toasts, loading/empty/error states, and URL sanitization (`safeExternalUrl`).
+- `src/js/auth.js` — Integrates `backend/services/authService.mjs` and `storageService.mjs` (`signUp`, `signInWithPassword`, `signOut`, `resetPasswordForEmail`, `updateUser`, `onAuthStateChange`, `uploadAvatar`, `getAvatarSignedUrl`).
+- `src/js/dashboard.js` — Role-scoped live metrics (`admin-management` Edge Function for admins; authorized view counts & recent lists for students/alumni).
+- `src/js/alumni.js` — Integrates `alumniService.mjs` and `adminService.mjs` (`search_alumni`, `approved_alumni_directory`, `departments`, `submitAlumniRegistration`, `updateAlumniProfile`).
+- `src/js/students.js` — Queries `user_roles` (`role = 'student'`) joined with `profiles!user_roles_user_id_fkey` while enforcing RLS privacy.
+- `src/js/events.js` — Integrates `eventService.mjs` (`published_events_summary`, `register_for_event`, `cancel_event_registration`).
+- `src/js/jobs.js` — Integrates `jobService.mjs` and `storageService.mjs` (`search_jobs`, `createJobPosting`, `closeJob`, `submitJobApplication`, `getUserApplications`, private `resumes` bucket uploads).
+- `src/js/mentorship.js` — Integrates `mentorshipService.mjs` and `alumniService.mjs` (mentor discovery, `create_mentorship_request`, `respond_to_mentorship_request`).
+- `src/js/announcements.js` — Integrates `announcementService.mjs` (`announcements` where `status = 'published'`).
+- `src/js/admin.js` — Admin console invoking protected Edge Functions (`alumni-verification`, `admin-management`) and RLS-protected services (`departments`, `events`, `announcements`).
 
 ---
 
-## 4. Storage Uploads (`avatars` & `resumes`)
+## 3. Contact Section Status
 
-Both buckets are **private**. Always upload to a path starting with `${user.id}/` and render files using `createSignedUrl(...)`:
+The backend schema (`001`–`012`) and Edge Functions do not include a `contact_messages` table or persistence endpoint. Accordingly, the Contact page displays REVA Alumni Relations contact channels and explicitly disables form submission with a clear notice rather than simulating fake submissions.
 
-```js
-// Avatar upload (<user_id>/<timestamp>_avatar.png)
-const path = `${user.id}/${Date.now()}_${file.name}`;
-await supabase.storage.from('avatars').upload(path, file, { contentType: file.type });
-await supabase.from('profiles').update({ avatar_path: path }).eq('id', user.id);
+---
 
-// Signed URL for display
-const { data } = await supabase.storage.from('avatars').createSignedUrl(path, 3600);
+## 4. Running Locally
+
+```bash
+npm install
+npm run dev      # Starts Vite dev server (http://localhost:5173)
+npm run build    # Produces verified dist/ production bundle
+npm test         # Runs backend validation/schema + frontend security/build tests
 ```
-
----
-
-## 5. Error Handling Recommendations
-
-- Event registration (`register_for_event`) returns PostgreSQL code `23505` for duplicate registrations and `22023` when capacity is reached or registration deadline has passed.
-- RLS violations return code `42501` (`403 Forbidden`).
-- Use `mapDatabaseError(err)` in `backend/validation/validators.mjs` for consistent user-facing error messages.

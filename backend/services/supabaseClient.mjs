@@ -2,16 +2,25 @@ import { createClient } from '@supabase/supabase-js';
 import { mapDatabaseError, ValidationError } from '../validation/validators.mjs';
 
 /**
- * Creates an anon-scoped Supabase client configured from environment variables.
- * Optional accessToken attaches a user JWT so RLS enforces caller identity.
+ * Creates a Supabase client configured from explicit parameters or Node env vars.
+ * Browser callers pass VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY with
+ * persistSession: true and autoRefreshToken: true.
  */
-export function createSupabaseClient({ url, anonKey, accessToken } = {}) {
-  const supabaseUrl = url ?? process.env.SUPABASE_URL;
-  const supabaseAnonKey = anonKey ?? process.env.SUPABASE_ANON_KEY;
+export function createSupabaseClient({
+  url,
+  anonKey,
+  accessToken,
+  persistSession = false,
+  autoRefreshToken = false,
+  detectSessionInUrl = false,
+} = {}) {
+  const env = typeof process !== 'undefined' && process?.env ? process.env : {};
+  const supabaseUrl = url ?? env.SUPABASE_URL;
+  const supabaseAnonKey = anonKey ?? env.SUPABASE_ANON_KEY;
 
   if (!supabaseUrl || !supabaseAnonKey) {
     throw new ValidationError(
-      'Missing SUPABASE_URL or SUPABASE_ANON_KEY environment configuration.',
+      'Missing Supabase URL or publishable/anon key configuration.',
       'env',
       'CONFIG_ERROR',
     );
@@ -19,8 +28,9 @@ export function createSupabaseClient({ url, anonKey, accessToken } = {}) {
 
   const options = {
     auth: {
-      persistSession: false,
-      autoRefreshToken: false,
+      persistSession,
+      autoRefreshToken,
+      detectSessionInUrl,
     },
   };
 

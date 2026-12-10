@@ -1,8 +1,10 @@
-﻿.env
+.env
 .env.*
 !.env.example
 
 **/node_modules/
+dist/
+.vite/
 
 supabase/.branches/
 supabase/.temp/
@@ -10,3 +12,5 @@ supabase/.temp/
 
 *.log
 npm-debug.log*
+
+**/dist/

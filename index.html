@@ -4,288 +4,491 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Alumni Management System</title>
-    <link rel="stylesheet" href="style.css">
+    <title>REVA Alumni Connect — University Alumni Management System</title>
+    <link rel="stylesheet" href="/style.css">
 </head>
 
 <body>
+    <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
-<div class="container">
+    <!-- Global Config / Auth Banner -->
+    <div id="globalConfigBanner" class="global-banner" hidden></div>
 
-    <!-- SIDEBAR -->
-    <aside class="sidebar">
-        <h2>🎓 AlumniHub</h2>
+    <!-- Authentication Gate (Visible when signed out) -->
+    <section id="authGate" class="auth-gate" hidden>
+        <div class="auth-card">
+            <div class="auth-brand">
+                <span class="brand-emblem" aria-hidden="true">🎓</span>
+                <div>
+                    <h1>REVA Alumni Connect</h1>
+                    <p>Official University Alumni &amp; Career Portal</p>
+                </div>
+            </div>
 
-        <nav>
-            <a href="#" class="active" onclick="showPage('dashboard')">🏠 Dashboard</a>
-            <a href="#" onclick="showPage('alumni')">👨‍🎓 Alumni</a>
-            <a href="#" onclick="showPage('students')">📚 Students</a>
-            <a href="#" onclick="showPage('events')">📅 Events</a>
-            <a href="#" onclick="showPage('contact')">📞 Contact</a>
-        </nav>
-    </aside>
+            <div class="auth-tabs" role="tablist">
+                <button type="button" class="auth-tab active" data-auth-tab="login">Sign In</button>
+                <button type="button" class="auth-tab" data-auth-tab="register">Register</button>
+                <button type="button" class="auth-tab" data-auth-tab="reset">Reset Password</button>
+            </div>
 
-    <!-- MAIN CONTENT -->
-    <main class="main-content">
+            <div id="authFeedback"></div>
 
-        <!-- DASHBOARD -->
-        <div id="dashboard-content">
+            <!-- Sign In Form -->
+            <form id="loginForm" class="auth-form" novalidate>
+                <div class="form-group">
+                    <label for="loginEmail">Email Address</label>
+                    <input type="email" id="loginEmail" autocomplete="email" placeholder="you@reva.edu.in" required>
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" autocomplete="current-password" placeholder="Enter your password" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block" id="loginSubmitBtn">Sign In</button>
+            </form>
 
-            <header>
-                <h1>Dashboard</h1>
-                <p>Welcome to Alumni Management System!</p>
+            <!-- Register Form (Role always defaults to student on backend) -->
+            <form id="registerForm" class="auth-form" hidden novalidate>
+                <div class="form-group">
+                    <label for="registerFullName">Full Name</label>
+                    <input type="text" id="registerFullName" autocomplete="name" placeholder="Ananya Sharma" required>
+                </div>
+                <div class="form-group">
+                    <label for="registerEmail">University / Personal Email</label>
+                    <input type="email" id="registerEmail" autocomplete="email" placeholder="ananya@student.reva.edu.in" required>
+                </div>
+                <div class="form-group">
+                    <label for="registerPassword">Password</label>
+                    <input type="password" id="registerPassword" autocomplete="new-password" placeholder="Min 8 chars, upper, lower & number" required>
+                </div>
+                <p class="form-hint">
+                    New accounts start with the standard <strong>Student</strong> role. Alumni can submit verification after signing in.
+                </p>
+                <button type="submit" class="btn btn-primary btn-block" id="registerSubmitBtn">Create Account</button>
+            </form>
+
+            <!-- Reset Password Form -->
+            <form id="resetForm" class="auth-form" hidden novalidate>
+                <div class="form-group">
+                    <label for="resetEmail">Registered Email</label>
+                    <input type="email" id="resetEmail" autocomplete="email" placeholder="you@reva.edu.in" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block" id="resetSubmitBtn">Send Password Reset Link</button>
+            </form>
+
+            <!-- Recovery Password Update Form -->
+            <form id="recoveryPasswordForm" class="auth-form" hidden novalidate>
+                <div class="form-group">
+                    <label for="recoveryNewPassword">New Password</label>
+                    <input type="password" id="recoveryNewPassword" autocomplete="new-password" placeholder="Min 8 chars, upper, lower & number" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Update Password</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Authenticated Application Shell -->
+    <div id="appShell" class="container" hidden>
+        <div id="sidebarBackdrop" class="sidebar-backdrop" hidden></div>
+
+        <!-- SIDEBAR -->
+        <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
+            <div class="sidebar-header">
+                <h2>🎓 REVA AlumniHub</h2>
+                <button type="button" id="closeSidebarBtn" class="icon-btn mobile-only" aria-label="Close navigation">✕</button>
+            </div>
+
+            <nav id="sidebarNav">
+                <a href="#dashboard" class="nav-link active" data-page="dashboard">🏠 Dashboard</a>
+                <a href="#alumni" class="nav-link" data-page="alumni">👨‍🎓 Alumni Directory</a>
+                <a href="#students" class="nav-link" data-page="students">📚 Students</a>
+                <a href="#events" class="nav-link" data-page="events">📅 Events</a>
+                <a href="#jobs" class="nav-link" data-page="jobs">💼 Job Opportunities</a>
+                <a href="#mentorship" class="nav-link" data-page="mentorship">🤝 Mentorship</a>
+                <a href="#announcements" class="nav-link" data-page="announcements">📢 Announcements</a>
+                <a href="#admin" class="nav-link" data-page="admin" id="adminNavLink" hidden>🛡️ Admin Panel</a>
+                <a href="#profile" class="nav-link" data-page="profile">👤 My Profile</a>
+                <a href="#contact" class="nav-link" data-page="contact">📞 Contact</a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-summary">
+                    <strong id="sidebarUserName">Loading...</strong>
+                    <span id="sidebarUserRole" class="badge badge-info">student</span>
+                </div>
+                <button type="button" id="logoutBtn" class="btn btn-outline-light btn-block">Sign Out</button>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <div class="main-wrapper">
+            <header class="topbar">
+                <button type="button" id="mobileMenuBtn" class="icon-btn mobile-only" aria-label="Open navigation">☰</button>
+                <div class="topbar-title">
+                    <span class="university-tag">REVA University</span>
+                    <span id="topbarBreadcrumb">Dashboard</span>
+                </div>
+                <div class="topbar-actions">
+                    <span id="topbarUserEmail" class="topbar-email"></span>
+                </div>
             </header>
 
-            <section class="cards">
-                <div class="card">
-                    <h3>Total Alumni</h3>
-                    <h1>500+</h1>
-                    <p>Registered Alumni</p>
-                </div>
+            <main class="main-content">
 
-                <div class="card">
-                    <h3>Total Students</h3>
-                    <h1>1200+</h1>
-                    <p>Current Students</p>
-                </div>
+                <!-- DASHBOARD -->
+                <section id="page-dashboard" class="page">
+                    <div class="page-header">
+                        <div>
+                            <h1>Dashboard</h1>
+                            <p id="dashboardSubtitle">Welcome to REVA Alumni Connect.</p>
+                        </div>
+                        <button type="button" id="refreshDashboardBtn" class="btn btn-secondary">↻ Refresh</button>
+                    </div>
 
-                <div class="card">
-                    <h3>Upcoming Events</h3>
-                    <h1>08</h1>
-                    <p>College Events</p>
-                </div>
-            </section>
+                    <div id="dashboardStatsContainer" class="cards"></div>
 
-            <section class="content-box">
-                <h2>Recent Alumni</h2>
-                <p>Welcome to our Alumni Community.</p>
-                <p>Connect with former students and explore opportunities.</p>
-            </section>
+                    <div class="dashboard-grid">
+                        <section class="content-box">
+                            <div class="section-head">
+                                <h2>Recent Approved Alumni</h2>
+                                <button type="button" class="link-btn" data-nav-target="alumni">View All →</button>
+                            </div>
+                            <div id="dashboardRecentAlumni"></div>
+                        </section>
 
-            <section class="content-box">
-                <h2>Upcoming Events</h2>
-                <p>🎉 Alumni Meet 2026</p>
-                <p>🎓 Career Guidance Session</p>
-                <p>💼 Placement Networking Event</p>
-            </section>
+                        <section class="content-box">
+                            <div class="section-head">
+                                <h2>Upcoming Published Events</h2>
+                                <button type="button" class="link-btn" data-nav-target="events">View All →</button>
+                            </div>
+                            <div id="dashboardUpcomingEvents"></div>
+                        </section>
 
+                        <section class="content-box">
+                            <div class="section-head">
+                                <h2>Recent Job Opportunities</h2>
+                                <button type="button" class="link-btn" data-nav-target="jobs">View All →</button>
+                            </div>
+                            <div id="dashboardRecentJobs"></div>
+                        </section>
+
+                        <section class="content-box">
+                            <div class="section-head">
+                                <h2>Latest Announcements</h2>
+                                <button type="button" class="link-btn" data-nav-target="announcements">View All →</button>
+                            </div>
+                            <div id="dashboardAnnouncements"></div>
+                        </section>
+                    </div>
+                </section>
+
+                <!-- ALUMNI DIRECTORY & REGISTRATION -->
+                <section id="page-alumni" class="page" hidden>
+                    <div class="page-header">
+                        <div>
+                            <h1>Alumni Directory</h1>
+                            <p>Browse verified REVA graduates or submit your alumni verification profile.</p>
+                        </div>
+                        <button type="button" id="openAlumniFormBtn" class="btn btn-primary">+ Alumni Registration / My Record</button>
+                    </div>
+
+                    <div id="myAlumniStatusBanner"></div>
+
+                    <div class="content-box filter-bar">
+                        <input type="text" id="alumniSearchInput" placeholder="Search name, company, title, or skills...">
+                        <select id="alumniDeptFilter" aria-label="Filter by department">
+                            <option value="">All Departments</option>
+                        </select>
+                        <input type="number" id="alumniYearFilter" placeholder="Grad Year" min="1950" max="2035">
+                        <input type="text" id="alumniCompanyFilter" placeholder="Company">
+                        <input type="text" id="alumniCityFilter" placeholder="City">
+                        <button type="button" id="alumniFilterBtn" class="btn btn-primary">Search</button>
+                        <button type="button" id="alumniResetFilterBtn" class="btn btn-secondary">Reset</button>
+                    </div>
+
+                    <div class="content-box">
+                        <div class="section-head">
+                            <h2>Verified Alumni</h2>
+                            <div class="pagination-controls">
+                                <button type="button" id="alumniPrevBtn" class="btn btn-secondary btn-sm">← Previous</button>
+                                <span id="alumniPageInfo" class="page-info">Page 1</span>
+                                <button type="button" id="alumniNextBtn" class="btn btn-secondary btn-sm">Next →</button>
+                            </div>
+                        </div>
+                        <div id="alumniTableContainer" class="table-responsive"></div>
+                    </div>
+                </section>
+
+                <!-- STUDENTS DIRECTORY -->
+                <section id="page-students" class="page" hidden>
+                    <div class="page-header">
+                        <div>
+                            <h1>Students Directory</h1>
+                            <p>Connected to profiles and user roles under Row Level Security.</p>
+                        </div>
+                    </div>
+
+                    <div id="studentsPrivacyNotice"></div>
+
+                    <div class="content-box filter-bar">
+                        <input type="text" id="studentSearchInput" placeholder="Search permitted profiles by name, city, or email...">
+                        <button type="button" id="studentSearchBtn" class="btn btn-primary">Filter</button>
+                        <button type="button" id="studentRefreshBtn" class="btn btn-secondary">Refresh</button>
+                    </div>
+
+                    <div class="content-box">
+                        <h2>Permitted Student Profiles</h2>
+                        <div id="studentsTableContainer" class="table-responsive"></div>
+                    </div>
+                </section>
+
+                <!-- EVENTS -->
+                <section id="page-events" class="page" hidden>
+                    <div class="page-header">
+                        <div>
+                            <h1>Events Management</h1>
+                            <p>Discover official REVA alumni events, check seat availability, and manage registrations.</p>
+                        </div>
+                        <label class="checkbox-inline">
+                            <input type="checkbox" id="eventsUpcomingOnly"> Upcoming only
+                        </label>
+                    </div>
+
+                    <div class="content-box filter-bar">
+                        <input type="text" id="eventsSearchInput" placeholder="Search events by title, venue, or type...">
+                        <select id="eventsModeFilter" aria-label="Filter by mode">
+                            <option value="">All Modes</option>
+                            <option value="online">Online</option>
+                            <option value="offline">Offline</option>
+                            <option value="hybrid">Hybrid</option>
+                        </select>
+                        <button type="button" id="eventsRefreshBtn" class="btn btn-secondary">Refresh</button>
+                    </div>
+
+                    <div class="content-box">
+                        <h2>Published &amp; Completed Events</h2>
+                        <div id="eventsListContainer"></div>
+                    </div>
+                </section>
+
+                <!-- JOBS -->
+                <section id="page-jobs" class="page" hidden>
+                    <div class="page-header">
+                        <div>
+                            <h1>Job Opportunities</h1>
+                            <p>Approved career openings shared by verified alumni and university administrators.</p>
+                        </div>
+                        <button type="button" id="openPostJobBtn" class="btn btn-primary" hidden>+ Post Job Opportunity</button>
+                    </div>
+
+                    <div class="tabs-row">
+                        <button type="button" class="tab-btn active" data-jobs-tab="listings">Active Job Listings</button>
+                        <button type="button" class="tab-btn" data-jobs-tab="applications">My Applications</button>
+                        <button type="button" class="tab-btn" data-jobs-tab="my-posts" id="myPostedJobsTab" hidden>My Job Postings</button>
+                    </div>
+
+                    <div id="jobsFilterBar" class="content-box filter-bar">
+                        <input type="text" id="jobsSearchInput" placeholder="Search job title, skills, or description...">
+                        <input type="text" id="jobsCompanyFilter" placeholder="Company">
+                        <input type="text" id="jobsLocationFilter" placeholder="Location">
+                        <select id="jobsTypeFilter" aria-label="Employment type">
+                            <option value="">All Types</option>
+                            <option value="internship">Internship</option>
+                            <option value="full_time">Full Time</option>
+                            <option value="part_time">Part Time</option>
+                            <option value="remote">Remote</option>
+                            <option value="contract">Contract</option>
+                        </select>
+                        <button type="button" id="jobsSearchBtn" class="btn btn-primary">Search</button>
+                        <button type="button" id="jobsResetBtn" class="btn btn-secondary">Reset</button>
+                    </div>
+
+                    <div class="content-box">
+                        <div id="jobsContentContainer"></div>
+                    </div>
+                </section>
+
+                <!-- MENTORSHIP -->
+                <section id="page-mentorship" class="page" hidden>
+                    <div class="page-header">
+                        <div>
+                            <h1>Mentorship Program</h1>
+                            <p>Connect privately with verified REVA alumni mentors.</p>
+                        </div>
+                    </div>
+
+                    <div class="tabs-row">
+                        <button type="button" class="tab-btn active" data-mentorship-tab="find">Find Alumni Mentors</button>
+                        <button type="button" class="tab-btn" data-mentorship-tab="outgoing">My Outgoing Requests</button>
+                        <button type="button" class="tab-btn" data-mentorship-tab="incoming">Incoming Mentor Requests</button>
+                    </div>
+
+                    <div class="content-box">
+                        <div id="mentorshipContentContainer"></div>
+                    </div>
+                </section>
+
+                <!-- ANNOUNCEMENTS -->
+                <section id="page-announcements" class="page" hidden>
+                    <div class="page-header">
+                        <div>
+                            <h1>University Announcements</h1>
+                            <p>Official communications published by REVA University administrators.</p>
+                        </div>
+                        <button type="button" id="announcementsRefreshBtn" class="btn btn-secondary">Refresh</button>
+                    </div>
+
+                    <div class="content-box">
+                        <div id="announcementsContainer"></div>
+                    </div>
+                </section>
+
+                <!-- ADMIN PANEL (Role-gated UI + Backend RLS/Edge Function enforcement) -->
+                <section id="page-admin" class="page" hidden>
+                    <div class="page-header">
+                        <div>
+                            <h1>Administration Console</h1>
+                            <p>Privileged operations verified server-side via Supabase Edge Functions and RLS.</p>
+                        </div>
+                    </div>
+
+                    <div class="tabs-row">
+                        <button type="button" class="tab-btn active" data-admin-tab="verifications">Alumni Verifications</button>
+                        <button type="button" class="tab-btn" data-admin-tab="jobs">Job Moderation</button>
+                        <button type="button" class="tab-btn" data-admin-tab="events">Manage Events</button>
+                        <button type="button" class="tab-btn" data-admin-tab="departments">Departments</button>
+                        <button type="button" class="tab-btn" data-admin-tab="announcements">Announcements</button>
+                        <button type="button" class="tab-btn" data-admin-tab="users">Users &amp; Roles</button>
+                        <button type="button" class="tab-btn" data-admin-tab="audit">Audit Logs</button>
+                    </div>
+
+                    <div class="content-box">
+                        <div id="adminTabContainer"></div>
+                    </div>
+                </section>
+
+                <!-- MY PROFILE -->
+                <section id="page-profile" class="page" hidden>
+                    <div class="page-header">
+                        <div>
+                            <h1>My Profile &amp; Account</h1>
+                            <p>Manage your personal contact information, avatar, and password.</p>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-grid">
+                        <section class="content-box">
+                            <h2>Profile Details</h2>
+                            <div id="profileFeedback"></div>
+                            <div class="avatar-row">
+                                <img id="profileAvatarPreview" class="avatar-img" alt="User profile avatar" hidden>
+                                <div id="profileAvatarFallback" class="avatar-fallback" aria-hidden="true">👤</div>
+                                <div>
+                                    <label for="avatarUploadInput" class="btn btn-secondary btn-sm">Upload Avatar (JPEG/PNG/WebP, max 2 MB)</label>
+                                    <input type="file" id="avatarUploadInput" accept="image/jpeg,image/png,image/webp" hidden>
+                                    <p class="form-hint" id="avatarPathLabel">No avatar uploaded</p>
+                                </div>
+                            </div>
+
+                            <form id="profileUpdateForm" class="stacked-form" novalidate>
+                                <div class="form-group">
+                                    <label for="profileEmail">Email (Managed by Auth)</label>
+                                    <input type="email" id="profileEmail" disabled>
+                                </div>
+                                <div class="form-group">
+                                    <label for="profileFullName">Full Name</label>
+                                    <input type="text" id="profileFullName" required>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="profilePhone">Phone Number</label>
+                                        <input type="tel" id="profilePhone" placeholder="+91-9845012345">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="profileCity">City</label>
+                                        <input type="text" id="profileCity" placeholder="Bengaluru">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="profileCountry">Country</label>
+                                    <input type="text" id="profileCountry" placeholder="India">
+                                </div>
+                                <div class="form-group">
+                                    <label for="profileBio">Bio</label>
+                                    <textarea id="profileBio" rows="3" maxlength="1000"></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-primary">Save Profile Changes</button>
+                            </form>
+                        </section>
+
+                        <section class="content-box">
+                            <h2>Security &amp; Password</h2>
+                            <div id="passwordFeedback"></div>
+                            <form id="changePasswordForm" class="stacked-form" novalidate>
+                                <div class="form-group">
+                                    <label for="newAccountPassword">New Password</label>
+                                    <input type="password" id="newAccountPassword" autocomplete="new-password" placeholder="Min 8 chars, upper, lower & number" required>
+                                </div>
+                                <button type="submit" class="btn btn-secondary">Update Password</button>
+                            </form>
+                        </section>
+                    </div>
+                </section>
+
+                <!-- CONTACT -->
+                <section id="page-contact" class="page" hidden>
+                    <div class="page-header">
+                        <div>
+                            <h1>Contact Us</h1>
+                            <p>Get in touch with the REVA University Alumni Relations Office.</p>
+                        </div>
+                    </div>
+
+                    <div class="content-box">
+                        <h2>Alumni Support Channels</h2>
+                        <p>📧 Email: alumni@reva.edu.in</p>
+                        <p>📞 Phone: +91 80 4696 6966</p>
+                        <p>📍 Address: Rukmini Knowledge Park, Kattigenahalli, Yelahanka, Bengaluru, Karnataka 560064.</p>
+                    </div>
+
+                    <div class="content-box">
+                        <h2>Contact Message Submission Status</h2>
+                        <div class="alert alert-info" role="status">
+                            <strong>Backend Notice:</strong> Online contact-message persistence is not implemented in the current database schema or Edge Functions (`contact_messages` table/endpoint does not exist). To prevent fabricated submissions, this form is disabled. Please email <strong>alumni@reva.edu.in</strong> directly or use the <strong>Mentorship</strong> section for alumni outreach.
+                        </div>
+                        <form id="contactForm" class="stacked-form">
+                            <div class="form-group">
+                                <label for="contactName">Your Name</label>
+                                <input type="text" id="contactName" placeholder="Not persisted (email alumni@reva.edu.in)" disabled>
+                            </div>
+                            <div class="form-group">
+                                <label for="contactEmail">Your Email</label>
+                                <input type="email" id="contactEmail" placeholder="Not persisted" disabled>
+                            </div>
+                            <div class="form-group">
+                                <label for="contactMessage">Your Message</label>
+                                <textarea id="contactMessage" rows="4" placeholder="Direct contact form persistence is not configured on the backend." disabled></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-secondary" disabled>Message Submission Unavailable</button>
+                        </form>
+                    </div>
+                </section>
+
+            </main>
         </div>
+    </div>
 
-        <!-- ALUMNI PAGE -->
-        <section id="alumni" class="page" style="display:none;">
-
-            <h1>Alumni Directory</h1>
-            <p>Manage and connect with our alumni community.</p>
-
-            <div class="alumni-header">
-                <input type="text" id="searchAlumni"
-                       placeholder="Search alumni..."
-                       onkeyup="searchAlumni()">
-
-                <button onclick="addAlumni()">+ Add Alumni</button>
+    <!-- Reusable Modal -->
+    <div id="modalBackdrop" class="modal-backdrop" hidden>
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+            <div class="modal-header">
+                <h2 id="modalTitle">Details</h2>
+                <button type="button" id="modalCloseBtn" class="icon-btn" aria-label="Close modal">✕</button>
             </div>
+            <div id="modalBody" class="modal-body"></div>
+        </div>
+    </div>
 
-            <div class="content-box">
-                <h2>Alumni Details</h2>
-
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Name</th>
-                            <th>Department</th>
-                            <th>Graduation Year</th>
-                            <th>Email</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
-
-                    <tbody id="alumniTable">
-                        <tr>
-                            <td>Rahul Kumar</td>
-                            <td>CSE</td>
-                            <td>2024</td>
-                            <td>rahul@gmail.com</td>
-                            <td><button onclick="deleteRow(this)">Delete</button></td>
-                        </tr>
-
-                        <tr>
-                            <td>Priya Sharma</td>
-                            <td>ECE</td>
-                            <td>2023</td>
-                            <td>priya@gmail.com</td>
-                            <td><button onclick="deleteRow(this)">Delete</button></td>
-                        </tr>
-
-                        <tr>
-                            <td>Arjun R</td>
-                            <td>ISE</td>
-                            <td>2025</td>
-                            <td>arjun@gmail.com</td>
-                            <td><button onclick="deleteRow(this)">Delete</button></td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-
-        </section>
-
-        <!-- STUDENTS PAGE -->
-        <section id="students" class="page" style="display:none;">
-
-            <h1>Students Directory</h1>
-            <p>Manage and view current student information.</p>
-
-            <div class="alumni-header">
-                <input type="text" id="searchStudents"
-                       placeholder="Search students..."
-                       onkeyup="searchStudents()">
-
-                <button onclick="addStudent()">+ Add Student</button>
-            </div>
-
-            <div class="content-box">
-                <h2>Student Details</h2>
-
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Name</th>
-                            <th>SRN</th>
-                            <th>Department</th>
-                            <th>Email</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
-
-                    <tbody id="studentsTable">
-                        <tr>
-                            <td>Devika N Y</td>
-                            <td>R25EF070</td>
-                            <td>CSE</td>
-                            <td>devika@gmail.com</td>
-                            <td><button onclick="deleteRow(this)">Delete</button></td>
-                        </tr>
-
-                        <tr>
-                            <td>Kavya M</td>
-                            <td>R25EF115</td>
-                            <td>CSE</td>
-                            <td>kavya@gmail.com</td>
-                            <td><button onclick="deleteRow(this)">Delete</button></td>
-                        </tr>
-
-                        <tr>
-                            <td>Preetham Gowda</td>
-                            <td>R25EF155</td>
-                            <td>CSE</td>
-                            <td>preetham@gmail.com</td>
-                            <td><button onclick="deleteRow(this)">Delete</button></td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-
-        </section>
-
-        <!-- EVENTS PAGE -->
-        <section id="events" class="page" style="display:none;">
-
-            <h1>Events Management</h1>
-            <p>View and manage college events.</p>
-
-            <div class="alumni-header">
-                <input type="text" id="searchEvents"
-                       placeholder="Search events..."
-                       onkeyup="searchEvents()">
-
-                <button onclick="addEvent()">+ Add Event</button>
-            </div>
-
-            <div class="content-box">
-                <h2>Upcoming Events</h2>
-
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Event Name</th>
-                            <th>Date</th>
-                            <th>Venue</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
-
-                    <tbody id="eventsTable">
-                        <tr>
-                            <td>Alumni Meet 2026</td>
-                            <td>20-12-2026</td>
-                            <td>Main Auditorium</td>
-                            <td><button onclick="deleteRow(this)">Delete</button></td>
-                        </tr>
-
-                        <tr>
-                            <td>Career Guidance Session</td>
-                            <td>22-12-2026</td>
-                            <td>Seminar Hall</td>
-                            <td><button onclick="deleteRow(this)">Delete</button></td>
-                        </tr>
-
-                        <tr>
-                            <td>Placement Networking</td>
-                            <td>25-12-2026</td>
-                            <td>Computer Lab</td>
-                            <td><button onclick="deleteRow(this)">Delete</button></td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-
-        </section>
-
-        <!-- CONTACT PAGE -->
-        <section id="contact" class="page" style="display:none;">
-
-            <h1>Contact Us</h1>
-            <p>Get in touch with our Alumni Support Team.</p>
-
-            <div class="content-box">
-                <h2>Alumni Support</h2>
-                <p>📧 Email: alumni@university.edu</p>
-                <p>📞 Phone: +91 9876543210</p>
-                <p>📍 Address: REVA University, Bengaluru.</p>
-            </div>
-
-            <div class="content-box">
-                <h2>Send Us a Message</h2>
-
-                <form onsubmit="sendMessage(event)">
-
-                    <p>Your Name</p>
-                    <input type="text" id="contactName"
-                           placeholder="Enter your name" required>
-
-                    <p>Your Email</p>
-                    <input type="email" id="contactEmail"
-                           placeholder="Enter your email" required>
-
-                    <p>Your Message</p>
-                    <textarea id="contactMessage"
-                              placeholder="Write your message"
-                              required></textarea>
-
-                    <br><br>
-
-                    <button type="submit">Send Message</button>
-
-                </form>
-            </div>
-
-        </section>
-
-    </main>
-
-</div>
-
-<script src="script.js"></script>
-
+    <script type="module" src="/script.js"></script>
 </body>
+
 </html>
