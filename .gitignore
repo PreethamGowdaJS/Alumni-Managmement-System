@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+
+**/node_modules/
+dist/
+.vite/
+
+supabase/.branches/
+supabase/.temp/
+.supabase/
+
+*.log
+npm-debug.log*
+
+**/dist/
