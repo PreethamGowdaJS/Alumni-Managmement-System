@@ -142,6 +142,12 @@ async function openAlumniRegistrationModal() {
   const existing = authState.alumniProfile;
   const feedbackEl = el('div');
 
+  const resolvedEmail = authState.profile?.email || authState.user?.email || '';
+  const resolvedFullName =
+    authState.profile?.full_name ||
+    authState.user?.user_metadata?.full_name ||
+    (resolvedEmail ? resolvedEmail.split('@')[0] : '');
+
   const deptSelect = el(
     'select',
     { id: 'regAlumniDept', required: true },
@@ -181,11 +187,11 @@ async function openAlumniRegistrationModal() {
     el('div', { className: 'form-row' }, [
       el('div', { className: 'form-group' }, [
         el('label', { text: 'Full Name (From Profile)' }),
-        el('input', { type: 'text', value: authState.profile?.full_name ?? '', disabled: true }),
+        el('input', { type: 'text', value: resolvedFullName, disabled: true }),
       ]),
       el('div', { className: 'form-group' }, [
         el('label', { text: 'Email (From Auth Account)' }),
-        el('input', { type: 'email', value: authState.profile?.email ?? '', disabled: true }),
+        el('input', { type: 'email', value: resolvedEmail, disabled: true }),
       ]),
     ]),
     el('div', { className: 'form-row' }, [
